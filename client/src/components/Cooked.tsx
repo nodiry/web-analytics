@@ -8,12 +8,10 @@ export default function Cooked() {
     <footer className="px-6 pb-8 pt-4 text-center text-xs text-muted-foreground">
       {before}
       <a
-        href="https://github.com/nodiry"
-        target="_blank"
-        rel="noreferrer"
+        href="https://glasscube.uz"
         className="text-foreground underline underline-offset-4"
       >
-        Nodiry
+        glasscube
       </a>
       {after}
     </footer>
