@@ -1,10 +1,12 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import ko from './locales/ko';
 import en from './locales/en';
 import ru from './locales/ru';
+import uz from './locales/uz';
+import { detectLang, saveLang, type Lang } from './lang';
 import type { TranslationKeys } from './locales/ko';
 
-export type Lang = 'ko' | 'en' | 'ru';
+export type { Lang };
 
 type Translations = Record<TranslationKeys, string>;
 
@@ -12,6 +14,7 @@ const locales: Record<Lang, Translations> = {
   ko: ko as Translations,
   en,
   ru,
+  uz,
 };
 
 interface I18nContextValue {
@@ -23,14 +26,14 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
-    const stored = localStorage.getItem('lang');
-    if (stored === 'ko' || stored === 'en' || stored === 'ru') return stored;
-    return 'ko';
-  });
+  const [lang, setLangState] = useState<Lang>(detectLang);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const setLang = useCallback((newLang: Lang) => {
-    localStorage.setItem('lang', newLang);
+    saveLang(newLang);
     setLangState(newLang);
   }, []);
 

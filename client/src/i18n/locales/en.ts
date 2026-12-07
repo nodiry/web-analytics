@@ -159,6 +159,20 @@ const en: Record<TranslationKeys, string> = {
   faq_a4:            "Honestly not sure. It might work if you can add the script to your mobile app, but it's currently optimized for websites and web-based applications.",
   faq_q5:            "What about data privacy?",
   faq_a5:            "We take privacy seriously. No personal data is collected — only anonymous analytics like page visits, referrers, and device types. You control the data and nothing is shared with third parties.",
+  checkemail:         "Check your email",
+  codesentto:         "Code sent to",
+  welcomeback:        "Welcome back",
+  signinsub:          "Sign in to your analytics dashboard",
+  createaccount:      "Create account",
+  signupsub:          "Start tracking your website today",
+  haveaccount:        "Already have an account?",
+  firstwebmes:        "Add your first website to start tracking analytics.",
+  keepcurrent:        "Leave blank to keep current",
+  shortdesc:          "A short description",
+  cancel:             "Cancel",
+  authorized:         "Authorized",
+  unauthorized:       "Unauthorized",
+  verify:            "Verify",
 };
 
 export default en;

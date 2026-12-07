@@ -1,3 +1,5 @@
+import TopBar from '@/components/TopBar';
+import { useTranslation } from '@/i18n';
 import { useState, ChangeEvent, FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -12,6 +14,7 @@ import { GOOGLE_CLIENT_ID } from '@/config';
 import { authApi } from '@/api/auth';
 
 export default function SignIn() {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ email: '', password: '' });
@@ -59,7 +62,9 @@ export default function SignIn() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <div className="min-h-dvh flex flex-col bg-background">
+      <TopBar />
+    <div className="flex-1 flex items-center justify-center bg-background px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -70,8 +75,8 @@ export default function SignIn() {
           <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
             <BarChart3 className="h-6 w-6 text-primary" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
-          <p className="text-sm text-muted-foreground mt-1">Sign in to your analytics dashboard</p>
+          <h1 className="text-2xl font-bold tracking-tight">{t('welcomeback')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t('signinsub')}</p>
         </div>
 
         <div className="rounded-xl border border-border bg-card shadow-sm p-6 space-y-5">
@@ -93,12 +98,12 @@ export default function SignIn() {
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t('email')}</Label>
               <Input id="email" type="email" name="email" placeholder="you@example.com" value={form.email} onChange={handleChange} />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t('password')}</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -121,19 +126,20 @@ export default function SignIn() {
 
             <div className="flex justify-between text-xs">
               <button type="button" onClick={handleForgot} className="text-primary hover:underline">
-                Forgot password?
+                {t('forgot')}
               </button>
               <Link to="/auth/signup" className="text-muted-foreground hover:text-foreground">
-                Create account
+                {t('createaccount')}
               </Link>
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Sign in'}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t('signin')}
             </Button>
           </form>
         </div>
       </motion.div>
+    </div>
     </div>
   );
 }

@@ -11,9 +11,9 @@ interface Props {
 const DeviceStatsChart: React.FC<Props> = ({ metrics }) => {
   const { t } = useTranslation();
   const chartConfig = {
-    Desktop: { label: "Desktop", color: "#29B6F6"  },
-    Mobile: { label: "Mobile", color:  "#FF7043" },
-    Tablet: { label: "Tablet", color: "#66BB6A" },
+    Desktop: { label: t("desktop"), color: "#29B6F6"  },
+    Mobile: { label: t("mobile"), color:  "#FF7043" },
+    Tablet: { label: t("tablet"), color: "#66BB6A" },
   } satisfies ChartConfig ;
 
   const formattedMetrics = metrics.map((metric) => ({

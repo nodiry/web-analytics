@@ -70,7 +70,7 @@ export default function Dashboard() {
             </div>
             <h2 className="text-xl font-semibold mb-1">{t('nowebmes')}</h2>
             <p className="text-sm text-muted-foreground mb-6 text-center max-w-xs">
-              Add your first website to start tracking analytics.
+              {t('firstwebmes')}
             </p>
             <WebsiteCreator />
           </motion.div>

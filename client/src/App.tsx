@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import { motion, useAnimation } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Github, BarChart3, Zap, Shield, Globe } from "lucide-react";
-import LangOption from "./components/LangOption";
+import TopBar from "./components/TopBar";
+import Cooked from "./components/Cooked";
 import FAQ from "./faq";
 import HowItWorks from "./components/HowItWorks";
-import { ModeToggle } from "./components/mode-toggle";
 import { useTranslation } from "./i18n";
 
 const techLogos = [
@@ -79,25 +79,17 @@ export default function HeroPage() {
   ];
 
   return (
-    <div className="relative flex flex-col items-center min-h-screen overflow-hidden bg-background text-foreground">
+    <div className="relative flex flex-col items-center min-h-dvh overflow-hidden bg-background text-foreground">
       {/* Navbar */}
-      <motion.nav
+      <motion.div
         animate={controls}
         initial={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.3 }}
-        className="fixed top-0 w-full z-50 flex justify-between items-center px-6 md:px-12 py-4 backdrop-blur-xl bg-background/70 border-b border-border/40"
+        className="fixed top-0 w-full z-50"
       >
-        <div className="flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-primary" />
-          <span className="font-bold text-lg tracking-tight">
-            Glasscube Analytics
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
+        <TopBar>
           <HowItWorks />
-          <LangOption />
-          <ModeToggle />
-          <Link to="/auth/signin">
+          <Link to="/auth/signin" className="hidden sm:block">
             <Button variant="ghost" size="sm">
               {t("signin")}
             </Button>
@@ -105,8 +97,8 @@ export default function HeroPage() {
           <Link to="/auth/signup">
             <Button size="sm">{t("cta_start")}</Button>
           </Link>
-        </div>
-      </motion.nav>
+        </TopBar>
+      </motion.div>
 
       {/* Hero */}
       <section className="relative flex flex-col items-center text-center pt-40 pb-20 px-6 max-w-4xl mx-auto">
@@ -153,7 +145,7 @@ export default function HeroPage() {
           </Button>
           <Button size="lg" variant="outline" asChild>
             <a
-              href="https://github.com/nodiry/analytics-client"
+              href="https://github.com/nodiry/web-analytics"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2"
@@ -177,7 +169,7 @@ export default function HeroPage() {
               <div className="h-2.5 w-2.5 rounded-full bg-yellow-500/70" />
               <div className="h-2.5 w-2.5 rounded-full bg-green-500/70" />
               <div className="ml-4 flex-1 h-5 bg-muted rounded text-xs flex items-center justify-center text-muted-foreground">
-                analytics.glasscube.io/dashboard
+                analytics.glasscube.uz/dashboard
               </div>
             </div>
             <img
@@ -250,9 +242,7 @@ export default function HeroPage() {
         </motion.div>
       </section>
 
-      <footer className="pb-8 text-muted-foreground text-xs text-center">
-        © {new Date().getFullYear()} Glasscube Analytics. All rights reserved.
-      </footer>
+      <Cooked />
     </div>
   );
 }

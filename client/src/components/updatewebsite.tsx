@@ -65,7 +65,7 @@ export default function UpdateWebsiteDetails({ website }: Props) {
                   <Input id="upd-desc" value={desc} onChange={(e) => setDesc(e.target.value)} />
                 </div>
                 <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+                  <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t('cancel')}</Button>
                   <Button type="submit" disabled={loading}>
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t('delconfirm')}
                   </Button>

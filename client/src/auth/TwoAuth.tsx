@@ -1,3 +1,5 @@
+import TopBar from '@/components/TopBar';
+import { useTranslation } from '@/i18n';
 import { useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -10,6 +12,7 @@ import { toast } from 'sonner';
 import { authApi } from '@/api/auth';
 
 export default function TwoAuth() {
+  const { t } = useTranslation();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -34,7 +37,9 @@ export default function TwoAuth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <div className="min-h-dvh flex flex-col bg-background">
+      <TopBar />
+    <div className="flex-1 flex items-center justify-center bg-background px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -45,14 +50,14 @@ export default function TwoAuth() {
           <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
             <BarChart3 className="h-6 w-6 text-primary" />
           </div>
-          <h1 className="text-2xl font-bold">Check your email</h1>
+          <h1 className="text-2xl font-bold">{t('checkemail')}</h1>
         </div>
 
         <div className="rounded-xl border border-border bg-card shadow-sm p-6 space-y-5">
           <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
             <Mail className="h-4 w-4 text-primary shrink-0" />
             <div>
-              <p className="text-xs text-muted-foreground">Code sent to</p>
+              <p className="text-xs text-muted-foreground">{t('codesentto')}</p>
               <p className="text-sm font-medium">{email}</p>
             </div>
           </div>
@@ -84,11 +89,12 @@ export default function TwoAuth() {
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Verify'}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t('verify')}
             </Button>
           </form>
         </div>
       </motion.div>
+    </div>
     </div>
   );
 }

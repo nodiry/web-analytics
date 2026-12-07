@@ -65,8 +65,8 @@ export default function ProfilePage() {
               </Avatar>
               <Badge variant={user.authorized ? 'default' : 'destructive'} className="mb-1">
                 {user.authorized
-                  ? <><ShieldCheck className="h-3 w-3 mr-1" /> Authorized</>
-                  : <><ShieldOff  className="h-3 w-3 mr-1" /> Unauthorized</>}
+                  ? <><ShieldCheck className="h-3 w-3 mr-1" /> {t('authorized')}</>
+                  : <><ShieldOff  className="h-3 w-3 mr-1" /> {t('unauthorized')}</>}
               </Badge>
             </div>
 

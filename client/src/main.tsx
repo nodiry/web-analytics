@@ -1,6 +1,5 @@
 import { createRoot } from 'react-dom/client';
 import { StrictMode } from 'react';
-import { ThemeProvider } from '@/components/theme-provider';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { I18nProvider } from '@/i18n';
 import SignIn from './auth/SignIn';
@@ -15,7 +14,6 @@ import './index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
       <I18nProvider>
         <Router>
           <Routes>
@@ -30,6 +28,5 @@ createRoot(document.getElementById('root')!).render(
           </Routes>
         </Router>
       </I18nProvider>
-    </ThemeProvider>
   </StrictMode>,
 );

@@ -157,6 +157,20 @@ const ko = {
   faq_a4:            "솔직히 잘 모르겠습니다. 모바일 앱에 스크립트를 추가하는 방법을 찾으면 작동할 수도 있지만, 현재는 웹사이트와 웹 기반 애플리케이션에 최적화되어 있습니다.",
   faq_q5:            "데이터 개인정보 보호는 어떻게 되나요?",
   faq_a5:            "개인정보를 중요하게 생각합니다. 페이지 방문, 유입 경로, 기기 유형 등 익명 분석만 수집하며 개인 정보는 수집하지 않습니다. 데이터는 귀하가 관리하며 제3자와 공유되지 않습니다.",
+  checkemail:         "이메일을 확인하세요",
+  codesentto:         "코드를 보낸 곳",
+  welcomeback:        "다시 오신 걸 환영합니다",
+  signinsub:          "분석 대시보드에 로그인하세요",
+  createaccount:      "계정 만들기",
+  signupsub:          "오늘부터 웹사이트를 추적하세요",
+  haveaccount:        "이미 계정이 있나요?",
+  firstwebmes:        "첫 웹사이트를 추가하고 분석을 시작하세요.",
+  keepcurrent:        "비워 두면 현재 값을 유지합니다",
+  shortdesc:          "짧은 설명",
+  cancel:             "취소",
+  authorized:         "인증됨",
+  unauthorized:       "미인증",
+  verify:            "인증",
 } as const;
 
 export default ko;

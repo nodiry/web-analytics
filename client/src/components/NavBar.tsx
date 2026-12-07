@@ -1,14 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { BarChart3, LayoutDashboard, User, LogOut, Menu } from 'lucide-react';
+import { LayoutDashboard, User, LogOut, Menu } from 'lucide-react';
 import { Button } from './ui/button';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
-import { ModeToggle } from './mode-toggle';
-import LangOption from './LangOption';
+import TopBar from './TopBar';
 import { useTranslation } from '@/i18n';
 import { authApi } from '@/api/auth';
 
@@ -32,28 +31,16 @@ export default function NavBar() {
   };
 
   return (
-    <header className="fixed top-0 inset-x-0 h-14 z-50 border-b border-border/60 backdrop-blur-md bg-background/80">
-      <div className="max-w-screen-xl mx-auto h-full px-4 flex items-center justify-between">
-        {/* Left — logo + nav */}
-        <div className="flex items-center gap-6">
-          <Link to="/dashboard" className="flex items-center gap-2 shrink-0">
-            <BarChart3 className="h-5 w-5 text-primary" />
-            <span className="font-bold text-sm tracking-tight hidden sm:inline">Glasscube</span>
+    <div className="fixed top-0 inset-x-0 z-50">
+      <TopBar>
+        <Button variant="ghost" size="sm" asChild className="hidden md:inline-flex">
+          <Link to="/dashboard">
+            <LayoutDashboard className="h-4 w-4 mr-1.5" />
+            {t('dashboard')}
           </Link>
-          <nav className="hidden md:flex items-center gap-1">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/dashboard">
-                <LayoutDashboard className="h-4 w-4 mr-1.5" />
-                {t('dashboard')}
-              </Link>
-            </Button>
-          </nav>
-        </div>
+        </Button>
 
-        {/* Right — desktop controls */}
-        <div className="hidden md:flex items-center gap-2">
-          <LangOption />
-          <ModeToggle />
+        <div className="hidden md:block">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="gap-2">
@@ -75,7 +62,6 @@ export default function NavBar() {
           </DropdownMenu>
         </div>
 
-        {/* Mobile hamburger */}
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="md:hidden h-8 w-8">
@@ -84,9 +70,7 @@ export default function NavBar() {
           </SheetTrigger>
           <SheetContent side="left" className="w-64">
             <SheetHeader>
-              <SheetTitle className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-primary" /> Glasscube
-              </SheetTitle>
+              <SheetTitle>{t('menu')}</SheetTitle>
             </SheetHeader>
             <div className="mt-6 flex flex-col gap-2">
               <Button variant="ghost" className="justify-start" asChild onClick={() => setMenuOpen(false)}>
@@ -100,16 +84,14 @@ export default function NavBar() {
                 </Link>
               </Button>
             </div>
-            <div className="absolute bottom-6 left-4 right-4 flex items-center gap-2">
-              <LangOption />
-              <ModeToggle />
+            <div className="absolute bottom-6 left-4 right-4 flex items-center">
               <Button variant="destructive" size="sm" className="ml-auto" onClick={handleLogout}>
                 <LogOut className="h-4 w-4 mr-1" /> {t('signout')}
               </Button>
             </div>
           </SheetContent>
         </Sheet>
-      </div>
-    </header>
+      </TopBar>
+    </div>
   );
 }

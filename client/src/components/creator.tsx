@@ -68,7 +68,7 @@ export default function WebsiteCreator() {
               id="desc"
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
-              placeholder="A short description"
+              placeholder={t('shortdesc')}
             />
           </div>
           <div className="flex justify-end gap-2 pt-1">

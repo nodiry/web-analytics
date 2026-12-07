@@ -88,7 +88,7 @@ export default function EditProfile({ user }: Props) {
                 type={showPass ? 'text' : 'password'}
                 value={form.password}
                 onChange={handleChange}
-                placeholder="Leave blank to keep current"
+                placeholder={t('keepcurrent')}
                 className="pr-10"
               />
               <button

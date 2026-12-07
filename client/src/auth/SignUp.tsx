@@ -1,3 +1,5 @@
+import TopBar from '@/components/TopBar';
+import { useTranslation } from '@/i18n';
 import { useState, ChangeEvent, FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -12,6 +14,7 @@ import { GOOGLE_CLIENT_ID } from '@/config';
 import { authApi } from '@/api/auth';
 
 export default function SignUp() {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ username: '', email: '', password: '', firstname: '', lastname: '' });
@@ -41,7 +44,9 @@ export default function SignUp() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-10">
+    <div className="min-h-dvh flex flex-col bg-background">
+      <TopBar />
+    <div className="flex-1 flex items-center justify-center bg-background px-4 py-10">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -52,8 +57,8 @@ export default function SignUp() {
           <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
             <BarChart3 className="h-6 w-6 text-primary" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Create account</h1>
-          <p className="text-sm text-muted-foreground mt-1">Start tracking your website today</p>
+          <h1 className="text-2xl font-bold tracking-tight">{t('createaccount')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t('signupsub')}</p>
         </div>
 
         <div className="rounded-xl border border-border bg-card shadow-sm p-6 space-y-5">
@@ -76,27 +81,27 @@ export default function SignUp() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="firstname" className="text-xs">First name</Label>
+                <Label htmlFor="firstname" className="text-xs">{t('firstname')}</Label>
                 <Input id="firstname" name="firstname" placeholder="John" value={form.firstname} onChange={handleChange} className="h-9 text-sm" />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="lastname" className="text-xs">Last name</Label>
+                <Label htmlFor="lastname" className="text-xs">{t('lastname')}</Label>
                 <Input id="lastname" name="lastname" placeholder="Doe" value={form.lastname} onChange={handleChange} className="h-9 text-sm" />
               </div>
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="username" className="text-xs">Username <span className="text-destructive">*</span></Label>
+              <Label htmlFor="username" className="text-xs">{t('username')} <span className="text-destructive">*</span></Label>
               <Input id="username" name="username" placeholder="johndoe" value={form.username} onChange={handleChange} className="h-9 text-sm" required />
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="email" className="text-xs">Email <span className="text-destructive">*</span></Label>
+              <Label htmlFor="email" className="text-xs">{t('email')} <span className="text-destructive">*</span></Label>
               <Input id="email" type="email" name="email" placeholder="you@example.com" value={form.email} onChange={handleChange} className="h-9 text-sm" required />
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="password" className="text-xs">Password <span className="text-destructive">*</span></Label>
+              <Label htmlFor="password" className="text-xs">{t('password')} <span className="text-destructive">*</span></Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -119,16 +124,17 @@ export default function SignUp() {
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Create account'}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t('createaccount')}
             </Button>
 
             <p className="text-center text-xs text-muted-foreground">
-              Already have an account?{' '}
-              <Link to="/auth/signin" className="text-primary hover:underline">Sign in</Link>
+              {t('haveaccount')}{' '}
+              <Link to="/auth/signin" className="text-primary hover:underline">{t('signin')}</Link>
             </p>
           </form>
         </div>
       </motion.div>
+    </div>
     </div>
   );
 }
