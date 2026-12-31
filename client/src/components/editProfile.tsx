@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Edit, Loader2 } from 'lucide-react';
+import { Edit, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
@@ -9,22 +9,14 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useTranslation } from '@/i18n';
-import { profileApi } from '@/api/profile';
-
-interface User {
-  username: string;
-  firstname: string;
-  lastname: string;
-  email: string;
-  password: string;
-}
+import { authApi } from '@/api/auth';
+import type { User } from './types';
 
 interface Props { user: User }
 
 export default function EditProfile({ user }: Props) {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ ...user, password: '' });
-  const [showPass, setShowPass] = useState(false);
+  const [form, setForm] = useState({ firstname: user.firstname, lastname: user.lastname });
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -34,7 +26,7 @@ export default function EditProfile({ user }: Props) {
     e.preventDefault();
     setLoading(true);
     try {
-      const { user: updated } = await profileApi.update(form);
+      const { user: updated } = await authApi.updateProfile(form.firstname, form.lastname);
       localStorage.setItem('user', JSON.stringify(updated));
       toast.success('Profile updated');
       window.location.reload();
@@ -73,31 +65,6 @@ export default function EditProfile({ user }: Props) {
             <div className="space-y-1.5">
               <Label htmlFor="ep-ln">{t('lastname')}</Label>
               <Input id="ep-ln" name="lastname" value={form.lastname} onChange={handleChange} required />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="ep-email">{t('email')}</Label>
-            <Input id="ep-email" name="email" type="email" value={form.email} onChange={handleChange} required />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="ep-pass">{t('password')}</Label>
-            <div className="relative">
-              <Input
-                id="ep-pass"
-                name="password"
-                type={showPass ? 'text' : 'password'}
-                value={form.password}
-                onChange={handleChange}
-                placeholder={t('keepcurrent')}
-                className="pr-10"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPass((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-1">

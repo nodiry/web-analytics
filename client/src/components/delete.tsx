@@ -9,6 +9,7 @@ import { Input } from './ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { errorKey } from '@/api/client';
 import { websiteApi } from '@/api/websites';
 import type { Website } from './types';
 
@@ -27,16 +28,13 @@ export default function DeleteWebsite({ unique_key }: Props) {
     setLoading(true);
     try {
       await websiteApi.delete(unique_key);
-      ['day', 'week', 'month', 'all'].forEach((p) =>
-        localStorage.removeItem(`metrics_${unique_key}_${p}`),
-      );
       const stored: Website[] = JSON.parse(localStorage.getItem('web') || '[]');
       localStorage.setItem('web', JSON.stringify(stored.filter((w) => w.unique_key !== unique_key)));
       toast.success('Website deleted');
       setOpen(false);
       navigate('/dashboard');
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(t(errorKey(err)));
     } finally {
       setLoading(false);
     }

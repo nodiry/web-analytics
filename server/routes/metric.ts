@@ -1,43 +1,23 @@
-import { Elysia, status } from "elysia";
-import { Metric } from "../models/metric";
+import { Elysia, status, t } from "elysia";
 import { withAuth } from "../middleware/auth";
+import { Metric } from "../models/metric";
+import { Website } from "../models/website";
 
-export default new Elysia({ prefix: "/metric" })
-  .use(withAuth)
-  .get("/:userId/:unique/:period", async ({ user, params, set }: any) => {
-    if (!user) { set.status = 401; return { error: "Unauthorized" }; }
+const DAY_MS = 86_400_000;
+const PERIOD_DAYS = { 1: 1, 2: 7, 3: 30, 4: null };
 
-    const { userId, unique, period } = params;
-    if (userId !== user.id) { set.status = 403; return { error: "Forbidden" }; }
-
-    const periodNum = parseInt(period, 10);
-    const now = new Date();
-
-    if (periodNum === 1) {
-      const metrics = await Metric.find({
-        unique_key: unique,
-        timestamp: { $gte: new Date(now.getTime() - 86_400_000) },
-      });
-      return { metrics };
-    }
-    if (periodNum === 2) {
-      const metrics = await Metric.find({
-        unique_key: unique,
-        timestamp: { $gte: new Date(now.getTime() - 604_800_000) },
-      });
-      return { metrics };
-    }
-    if (periodNum === 3) {
-      const metrics = await Metric.find({
-        unique_key: unique,
-        timestamp: { $gte: new Date(now.getTime() - 2_592_000_000) },
-      });
-      return { metrics };
-    }
-    if (periodNum === 4) {
-      const metrics = await Metric.find({ unique_key: unique });
-      return { metrics };
-    }
-
-    return status(400, { error: "Invalid period. Use 1 (24h), 2 (7d), 3 (30d), 4 (all)." });
-  });
+export default new Elysia({ prefix: "/metric" }).use(withAuth).get(
+  "/:unique/:period",
+  async ({ user, params }) => {
+    if (!(await Website.exists({ unique_key: params.unique, dev: user._id }))) return status(404, { error: "not-found" });
+    const days = PERIOD_DAYS[params.period];
+    const since = days ? { timestamp: { $gte: new Date(Date.now() - days * DAY_MS) } } : {};
+    return { metrics: await Metric.find({ unique_key: params.unique, ...since }).sort({ timestamp: 1 }).lean() };
+  },
+  {
+    params: t.Object({
+      unique: t.String({ maxLength: 40 }),
+      period: t.Union([t.Literal("1"), t.Literal("2"), t.Literal("3"), t.Literal("4")]),
+    }),
+  },
+);

@@ -9,6 +9,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { useTranslation } from '@/i18n';
+import { errorKey } from '@/api/client';
 import { websiteApi } from '@/api/websites';
 import type { Website } from './types';
 
@@ -34,8 +35,8 @@ export default function UpdateWebsiteDetails({ website }: Props) {
       toast.success('Website updated');
       setOpen(false);
       window.location.reload();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(t(errorKey(err)));
     } finally {
       setLoading(false);
     }

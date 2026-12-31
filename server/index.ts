@@ -1,27 +1,28 @@
-import "./middleware/metric";
-import { Elysia } from "elysia";
 import { cors } from "@elysiajs/cors";
+import { Elysia } from "elysia";
 import mongoose from "mongoose";
-import config from "./config/config";
+import { env } from "./config/env";
+import { startSchedule } from "./middleware/metric";
 import authRoutes from "./routes/auth";
-import websiteRoutes from "./routes/website";
 import metricRoutes from "./routes/metric";
+import websiteRoutes from "./routes/website";
 
-mongoose
-  .connect(config.db || "mongodb://localhost/Analytics")
-  .then(() => console.log("✅ DB connected"))
-  .catch((err) => { console.error("❌ DB error:", err); process.exit(1); });
+await mongoose.connect(env.DB);
+await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
+startSchedule();
 
-const app = new Elysia()
-  .use(cors({
-    origin: process.env.ORIGIN || "http://localhost:5173",
-    credentials: true,
-    allowedHeaders: ["Content-Type", "Authorization"],
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  }))
+new Elysia({ serve: { maxRequestBodySize: 16 * 1024 } })
+  .onError(({ code, error, status }) => {
+    if (code === "VALIDATION" || code === "PARSE") return status(400, { error: "invalid" });
+    if (code === "NOT_FOUND") return status(404, { error: "not-found" });
+    console.error(error);
+    return status(500, { error: "server" });
+  })
+  .use(cors({ origin: env.ORIGIN, credentials: true, allowedHeaders: ["Content-Type"], methods: ["GET", "POST", "PUT", "DELETE"] }))
+  .get("/health", () => (mongoose.connection.readyState === 1 ? { ok: true } : new Response(null, { status: 503 })))
   .use(authRoutes)
   .use(websiteRoutes)
   .use(metricRoutes)
-  .listen(process.env.PORT || 3003);
+  .listen(env.PORT);
 
-console.log(`🚀 Server running at http://localhost:${app.server?.port}`);
+console.log(`api on :${env.PORT}`);

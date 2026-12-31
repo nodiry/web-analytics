@@ -2,10 +2,10 @@ import mongoose from "mongoose";
 
 // Website Schema: Stores details about a tracked website
 const websiteSchema = new mongoose.Schema({
-  dev: { type: mongoose.Schema.Types.ObjectId, ref: "Dev", required: true },
+  dev: { type: mongoose.Schema.Types.ObjectId, ref: "Dev", required: true, index: true },
   url: { type: String, required: true },
   desc: { type: String, default: "" },
-  unique_key: { type: String, unique: true, required: true }, // Custom 8-char key
+  unique_key: { type: String, unique: true, required: true },
   created_at: { type: Date, default: Date.now, immutable: true },
   modified_at: { type: Date },
 
@@ -22,14 +22,7 @@ const websiteSchema = new mongoose.Schema({
       mobile: { type: Number, default: 0 }, // New: Count of mobile users
       tablet: { type: Number, default: 0 }, // New: Count of tablet users
     },
-    pages: [
-      {
-        path: String,
-        visits: Number,
-        avg_loading_time: Number,
-        avg_time_on_page: { type: Number, default: 0 }, // New: Average time spent on the page (in seconds)
-      },
-    ],
+    pages: [{ path: String, visits: Number }],
   },
 });
 

@@ -2,9 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { StrictMode } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { I18nProvider } from '@/i18n';
-import SignIn from './auth/SignIn';
-import SignUp from './auth/SignUp';
-import TwoAuth from './auth/TwoAuth';
+import AuthPage from './auth/AuthPage';
 import Dashboard from './dashboard/Dashboard';
 import { StatusGate, StatusPage } from './components/StatusPage';
 import Metric from './metrics/metric';
@@ -19,9 +17,8 @@ createRoot(document.getElementById('root')!).render(
         <Router>
           <Routes>
             <Route path="/"                  element={<App />} />
-            <Route path="/auth/signin"       element={<SignIn />} />
-            <Route path="/auth/signup"       element={<SignUp />} />
-            <Route path="/auth/twoauth"      element={<TwoAuth />} />
+            <Route path="/auth/signin"       element={<AuthPage key="signin" />} />
+            <Route path="/auth/signup"       element={<AuthPage key="signup" signUp />} />
             <Route path="/dashboard"         element={<Dashboard />} />
             <Route path="/profile"           element={<ProfilePage />} />
             <Route path="/metrics/:id/:period" element={<Metric />} />

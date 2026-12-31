@@ -1,27 +1,24 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Toaster } from '@/components/ui/sonner';
 import NavBar from '@/components/NavBar';
 import WebsiteCreator from '@/components/creator';
 import WebsiteCard from '@/components/webcard';
 import { useTranslation } from '@/i18n';
+import { websiteApi } from '@/api/websites';
+import type { Website } from '@/components/types';
 import { Globe2 } from 'lucide-react';
 
 export default function Dashboard() {
-  const navigate = useNavigate();
   const { t } = useTranslation();
-  const [websites, setWebsites] = useState<any[] | null>(null);
+  const [websites, setWebsites] = useState<Website[] | null>(null);
 
   useEffect(() => {
-    try {
-      const webs = localStorage.getItem('web');
-      if (webs) setWebsites(JSON.parse(webs));
-      else navigate('/');
-    } catch {
-      navigate('/');
-    }
-  }, [navigate]);
+    websiteApi.list().then(({ web }) => {
+      localStorage.setItem('web', JSON.stringify(web));
+      setWebsites(web);
+    }, () => {});
+  }, []);
 
   if (!websites) return null;
 

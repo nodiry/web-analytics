@@ -6,4 +6,6 @@ dist/
 .DS_Store
 geoip.mmdb
 bun.lock
+!server/bun.lock
+!traffic/bun.lock
 package-lock.json

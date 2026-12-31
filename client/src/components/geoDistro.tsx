@@ -46,7 +46,10 @@ const GeoDistro: React.FC<Props> = ({ metrics }) => {
     <Card>
       <CardHeader>
         <CardTitle>{t('geodistro')}</CardTitle>
-        <CardDescription>{t('geodistromes')}</CardDescription>
+        <CardDescription>
+          {t('geodistromes')}{' '}
+          <a href="https://db-ip.com" className="underline underline-offset-4">IP Geolocation by DB-IP</a>
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig}>

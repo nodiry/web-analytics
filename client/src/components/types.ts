@@ -1,9 +1,15 @@
-export interface PageStats {
+export interface User {
+    _id: string;
+    username: string;
+    firstname: string;
+    lastname: string;
+    email: string;
+    created_at: string;
+    modified_at?: string;
+  }
+  export interface PageStats {
     path: string;
     visits: number;
-    avg_loading_time: number;
-    exit_rate: number;
-    avg_time_on_page: number;
   }
   export interface WebsiteStats {
     total_visits: number;

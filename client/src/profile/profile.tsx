@@ -3,22 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import NavBar from '@/components/NavBar';
 import DeleteProfile from '@/components/deleteProfile';
 import EditProfile from '@/components/editProfile';
+import type { User } from '@/components/types';
 import { useTranslation } from '@/i18n';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { CalendarDays, Mail, ShieldCheck, ShieldOff, Clock } from 'lucide-react';
-
-interface User {
-  username: string;
-  firstname: string;
-  lastname: string;
-  email: string;
-  img_url?: string;
-  authorized: boolean;
-  password: string;
-  created_at: string;
-  modified_at: string;
-}
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { CalendarDays, Mail, Clock } from 'lucide-react';
 
 function formatDate(d: string | undefined) {
   if (!d) return '—';
@@ -58,16 +46,10 @@ export default function ProfilePage() {
           <div className="px-6 pb-6">
             <div className="-mt-10 flex items-end justify-between mb-4">
               <Avatar className="h-20 w-20 border-4 border-background shadow-lg">
-                <AvatarImage src={user.img_url} alt={user.username} />
                 <AvatarFallback className="text-2xl font-bold bg-primary/10 text-primary">
                   {initials}
                 </AvatarFallback>
               </Avatar>
-              <Badge variant={user.authorized ? 'default' : 'destructive'} className="mb-1">
-                {user.authorized
-                  ? <><ShieldCheck className="h-3 w-3 mr-1" /> {t('authorized')}</>
-                  : <><ShieldOff  className="h-3 w-3 mr-1" /> {t('unauthorized')}</>}
-              </Badge>
             </div>
 
             <h1 className="text-xl font-bold">{user.firstname} {user.lastname}</h1>
@@ -90,7 +72,7 @@ export default function ProfilePage() {
 
             <div className="mt-6 flex flex-wrap gap-3">
               <EditProfile user={user} />
-              <DeleteProfile username={user.username} />
+              <DeleteProfile />
             </div>
           </div>
         </div>

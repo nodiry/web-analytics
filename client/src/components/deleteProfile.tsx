@@ -7,11 +7,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/i18n';
-import { profileApi } from '@/api/profile';
+import { authApi } from '@/api/auth';
 
-interface Props { username: string }
-
-export default function DeleteProfile({ username }: Props) {
+export default function DeleteProfile() {
   const { t } = useTranslation();
   const [confirmation, setConfirmation] = useState('');
   const [loading, setLoading] = useState(false);
@@ -20,7 +18,7 @@ export default function DeleteProfile({ username }: Props) {
     if (confirmation !== 'DELETE') return;
     setLoading(true);
     try {
-      await profileApi.delete(username);
+      await authApi.deleteProfile();
       toast.success('Account deleted');
       localStorage.clear();
       window.location.href = '/';

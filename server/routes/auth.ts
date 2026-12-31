@@ -1,245 +1,120 @@
-import { Elysia, status } from "elysia";
-import { jwt } from "@elysiajs/jwt";
-import { OAuth2Client } from "google-auth-library";
+import { randomInt } from "crypto";
+import { Elysia, status, t } from "elysia";
+import { env } from "../config/env";
+import { endSession, hash, newToken, startSession, withAuth } from "../middleware/auth";
+import { sendCode } from "../middleware/mail";
 import { Dev } from "../models/dev";
-import { Quick } from "../models/quick";
-import { Website } from "../models/website";
+import { Code, Session } from "../models/login";
 import { Metric } from "../models/metric";
-import { hash, verify } from "../utils/hash";
-import { generatePasscode } from "../utils/key_maker";
-import { send } from "../middleware/emailer";
-import logger from "../middleware/logger";
-import SAUCE from "../config/secret";
+import { Track } from "../models/track";
+import { Website } from "../models/website";
 
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const HOUR_MS = 3_600_000;
+const CODE_MINUTES = 10;
+const CODE_TRIES = 5;
+const CODES_PER_HOUR = { email: 5, ip: 15 };
 
-const setAuthCookie = (cookie: any, token: string) => {
-  cookie.Authorization.value = `Bearer ${token}`;
-  cookie.Authorization.httpOnly = true;
-  cookie.Authorization.secure = process.env.NODE_ENV === "production";
-  cookie.Authorization.sameSite = "strict";
-  cookie.Authorization.maxAge = 86400;
-};
+const Email = t.String({ format: "email", maxLength: 200 });
+const Username = t.String({ pattern: "^[A-Za-z][A-Za-z0-9_]{2,19}$" });
+
+type Server = { requestIP(request: Request): { address: string } | null } | null;
+const ipOf = (request: Request, server: Server) =>
+  request.headers.get("x-real-ip") ?? server?.requestIP(request)?.address ?? "unknown";
+
+async function startCode(ip: string, email: string, username?: string) {
+  const hour = { $gt: new Date(Date.now() - HOUR_MS) };
+  const [byEmail, byIp, today] = await Promise.all([
+    Code.countDocuments({ email, created_at: hour }),
+    Code.countDocuments({ ip, created_at: hour }),
+    Code.countDocuments({ created_at: { $gt: new Date(Date.now() - 24 * HOUR_MS) } }),
+  ]);
+  if (byEmail >= CODES_PER_HOUR.email || byIp >= CODES_PER_HOUR.ip || today >= env.MAX_CODES_PER_DAY)
+    return status(429, { error: "too-many", retryAfter: 3600 });
+
+  const ticket = newToken();
+  const code = String(randomInt(1_000_000)).padStart(6, "0");
+  await Code.create({
+    _id: hash(ticket),
+    code_hash: hash(ticket + code),
+    email,
+    username,
+    ip,
+    expires_at: new Date(Date.now() + CODE_MINUTES * 60_000),
+  });
+  if (!(await sendCode(email, code, CODE_MINUTES))) return status(502, { error: "mail-failed" });
+  return { ticket, minutes: CODE_MINUTES };
+}
+
+const isDuplicate = (e: unknown) => (e as { code?: number }).code === 11000;
 
 export default new Elysia({ prefix: "/auth" })
-  .use(jwt({ name: "jwt", secret: SAUCE, exp: "1d" }))
-  // Google Sign-In
-  .post("/google/signin", async ({ jwt, cookie, body }: any) => {
-    try {
-      const { token } = body;
-      if (!token) return status(400, { error: "No Google token provided." });
-
-      const ticket = await googleClient.verifyIdToken({
-        idToken: token,
-        audience: process.env.GOOGLE_CLIENT_ID,
-      });
-      const payload = ticket.getPayload();
-      if (!payload?.email) return status(400, { error: "Invalid Google token" });
-
-      const user = await Dev.findOne({ email: payload.email });
-      if (!user) return status(404, { error: "User not found. Please sign up first." });
-
-      if (!user.authorized) {
-        const code = generatePasscode();
-        await send(user.email, code);
-        await new Quick({ email: user.email, passcode: code }).save();
-        return { user: "twoauth" };
-      }
-
-      const authToken = await jwt.sign({ id: user._id.toString(), username: user.username });
-      setAuthCookie(cookie, authToken);
-      const web = await Website.find({ dev: user._id });
-      user.password = "";
-      return { user, web };
-    } catch (err) {
-      logger.error("Google Sign-In Error: " + err);
-      return status(500, { error: "Google authentication failed" });
-    }
-  })
-  // Google Sign-Up
-  .post("/google/signup", async ({ jwt, cookie, body }: any) => {
-    try {
-      const { token } = body;
-      const ticket = await googleClient.verifyIdToken({
-        idToken: token,
-        audience: process.env.GOOGLE_CLIENT_ID,
-      });
-      const payload = ticket.getPayload();
-      if (!payload) return status(400, { error: "Invalid Google token" });
-
-      const { sub, email, name, picture } = payload;
-      let user = await Dev.findOne({ email });
-
-      if (!user && email) {
-        user = new Dev({
-          googleId: sub,
-          email,
-          username: email.split("@")[0],
-          firstname: name || "",
-          lastname: "",
-          img_url: picture || "",
-          authorized: true,
-        });
-        await user.save();
-      }
-      if (!user?._id) return status(500, { error: "User creation failed." });
-
-      const authToken = await jwt.sign({ id: user._id.toString(), username: user.username });
-      setAuthCookie(cookie, authToken);
-      return { user, web: [] };
-    } catch (err) {
-      logger.error("Google Auth Error: " + err);
-      return status(500, { error: "Google authentication failed" });
-    }
-  })
-  // Sign Up
-  .post("/signup", async ({ body }: any) => {
-    try {
-      const { username, firstname, email, lastname, password } = body;
-      if (!username || !password || !email)
-        return status(400, { error: "Missing required fields" });
-
-      if (await Dev.findOne({ username }))
-        return status(409, { error: "Username already taken" });
-      if (await Dev.findOne({ email }))
-        return status(409, { error: "Email already registered" });
-
-      const hashed = await hash(password);
-      await new Dev({
-        username,
-        firstname: firstname || "",
-        lastname: lastname || "",
-        password: hashed,
-        email,
-      }).save();
-      return status(201, { message: "User created successfully" });
-    } catch (err) {
-      return status(500, { error: "Internal server error" });
-    }
-  })
-  // Sign In
-  .post("/signin", async ({ jwt, cookie, body }: any) => {
-    try {
-      const { email, password } = body;
-      if (!email || !password)
-        return status(400, { error: "Missing required fields" });
-
-      const user = await Dev.findOne({ email });
-      if (!user) return status(401, { error: "Invalid credentials" });
-
-      const isValid = await verify(password, user.password || "");
-      if (!isValid) return status(401, { error: "Invalid credentials" });
-
-      if (!user.authorized) {
-        const code = generatePasscode();
-        await send(user.email, code);
-        await new Quick({ email: user.email, passcode: code }).save();
-        return { user: "twoauth" };
-      }
-
-      const token = await jwt.sign({ id: user._id.toString(), username: user.username });
-      setAuthCookie(cookie, token);
-      const web = await Website.find({ dev: user._id });
-      user.password = "";
-      return { user, web };
-    } catch (err) {
-      logger.error("Signin Error: " + err);
-      return status(500, { error: "Internal server error" });
-    }
-  })
-  // Two-Factor Auth
-  .post("/twoauth", async ({ jwt, cookie, body }: any) => {
-    try {
-      const { email, passcode } = body;
-      if (!email || !passcode)
-        return status(400, { error: "Missing required fields" });
-
-      const found = await Quick.findOneAndDelete({ email });
-      if (!found) return status(401, { error: "Invalid credentials" });
-      if (found.passcode !== Number(passcode))
-        return status(403, { error: "Invalid passcode" });
-
-      const user = await Dev.findOne({ email });
-      if (!user) return status(404, { error: "User not found" });
-
-      user.authorized = true;
-      await user.save();
-
-      const token = await jwt.sign({ id: user._id.toString(), username: user.username });
-      setAuthCookie(cookie, token);
-      const web = await Website.find({ dev: user._id });
-      user.password = "";
-      return { user, web };
-    } catch (err) {
-      logger.error("TwoAuth Error: " + err);
-      return status(500, { error: "Internal server error" });
-    }
-  })
-  // Forgot Password — sends OTP, no JWT cookie set here
-  .post("/forgot", async ({ body }: any) => {
-    try {
-      const { email } = body;
-      if (!email) return status(400, { error: "Email required" });
-
-      const user = await Dev.findOne({ email });
-      if (!user) return status(404, { error: "User not found" });
-
-      const code = generatePasscode();
-      await send(user.email, code);
-      await new Quick({ email: user.email, passcode: code }).save();
-      return { go: "twoauth" };
-    } catch (err) {
-      logger.error("Forgot Error: " + err);
-      return status(500, { error: "Internal server error" });
-    }
-  })
-  // Edit User
-  .put("/user", async ({ body }: any) => {
-    try {
-      const { username, firstname, lastname, email, img, password } = body;
-      if (!username) return status(400, { error: "Username required" });
-
-      const found = await Dev.findOne({ username });
-      if (!found) return status(404, { error: "User not found" });
-
-      found.firstname = firstname || found.firstname;
-      found.lastname = lastname || found.lastname;
-      found.email = email || found.email;
-      found.img_url = img || found.img_url;
-      if (password) found.password = await hash(password);
-      found.modified_at = new Date();
-      await found.save();
-      found.password = "";
-      return { user: found };
-    } catch (err) {
-      return status(500, { error: "Internal server error" });
-    }
-  })
-  // Delete User
-  .delete("/user", async ({ body }: any) => {
-    try {
-      const { username } = body;
-      if (!username) return status(400, { error: "Username required" });
-
-      const user = await Dev.findOne({ username });
-      if (!user) return status(404, { error: "User not found" });
-
-      const websites = await Website.find({ dev: user._id });
-      await Promise.all(
-        websites.map(async (w) => {
-          await Metric.deleteMany({ unique_key: w.unique_key });
-          await Website.deleteOne({ unique_key: w.unique_key });
-        })
+  .post(
+    "/signup",
+    async ({ body, request, server }) => {
+      const email = body.email.toLowerCase();
+      const username = body.username.toLowerCase();
+      if (await Dev.exists({ email })) return status(409, { error: "email-taken" });
+      if (await Dev.exists({ username })) return status(409, { error: "username-taken" });
+      return startCode(ipOf(request, server), email, username);
+    },
+    { body: t.Object({ email: Email, username: Username }) },
+  )
+  .post(
+    "/signin",
+    async ({ body, request, server }) => {
+      const email = body.email.toLowerCase();
+      if (!(await Dev.exists({ email }))) return status(404, { error: "no-account" });
+      return startCode(ipOf(request, server), email);
+    },
+    { body: t.Object({ email: Email }) },
+  )
+  .post(
+    "/verify",
+    async ({ body, set }) => {
+      const _id = hash(body.ticket);
+      const row = await Code.findOneAndUpdate(
+        { _id, used: false, tries: { $lt: CODE_TRIES }, expires_at: { $gt: new Date() } },
+        { $inc: { tries: 1 } },
+        { new: true },
       );
-      await Dev.deleteOne({ username });
-      return { message: "Account deleted successfully" };
-    } catch (err) {
-      logger.error("Delete User Error: " + err);
-      return status(500, { error: "Internal server error" });
-    }
+      if (!row) return status(410, { error: "expired" });
+      if (row.code_hash !== hash(body.ticket + body.code))
+        return status(401, { error: "wrong-code", left: CODE_TRIES - row.tries });
+      // Only one of two parallel requests with the right code gets past this line
+      if (!(await Code.updateOne({ _id, used: false }, { used: true })).modifiedCount)
+        return status(410, { error: "expired" });
+
+      if (row.username)
+        await Dev.create({ email: row.email, username: row.username }).catch((e) => {
+          if (!isDuplicate(e)) throw e;
+        });
+      const user = await Dev.findOne({ email: row.email });
+      if (!user) return status(409, { error: "username-taken" });
+      await startSession(user._id, set.headers);
+      return { user, web: await Website.find({ dev: user._id }) };
+    },
+    { body: t.Object({ ticket: t.String({ maxLength: 100 }), code: t.String({ pattern: "^[0-9]{6}$" }) }) },
+  )
+  .post("/logout", async ({ request, set }) => {
+    await endSession(request, set.headers);
+    return { ok: true };
   })
-  // Logout
-  .post("/logout", ({ cookie }: any) => {
-    cookie.Authorization.remove();
-    return { message: "Logged out successfully" };
+  .use(withAuth)
+  .put(
+    "/user",
+    async ({ user, body }) => {
+      user.set({ ...body, modified_at: new Date() });
+      await user.save();
+      return { user };
+    },
+    { body: t.Object({ firstname: t.String({ maxLength: 50 }), lastname: t.String({ maxLength: 50 }) }) },
+  )
+  .delete("/user", async ({ user, request, set }) => {
+    const unique_key = { $in: await Website.distinct("unique_key", { dev: user._id }) };
+    await Promise.all([Metric.deleteMany({ unique_key }), Track.deleteMany({ unique_key })]);
+    await Website.deleteMany({ dev: user._id });
+    await Session.deleteMany({ dev: user._id });
+    await user.deleteOne();
+    await endSession(request, set.headers);
+    return { ok: true };
   });

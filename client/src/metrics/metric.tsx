@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import NavBar from '@/components/NavBar';
 import { Toaster } from '@/components/ui/sonner';
@@ -19,16 +19,11 @@ import { StatCard } from '@/components/webcard';
 import Loading from '@/components/Loading';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useTranslation } from '@/i18n';
+import { ApiError } from '@/api/client';
 import { metricsApi } from '@/api/metrics';
+import { websiteApi } from '@/api/websites';
 import type { MetricData, Website } from '@/components/types';
 import { ArrowUpRight } from 'lucide-react';
-
-const PERIOD_MAP: Record<string, string> = {
-  '1': 'day',
-  '2': 'week',
-  '3': 'month',
-  '4': 'all',
-};
 
 function fSD(seconds: number) {
   const m = Math.floor(seconds / 60);
@@ -36,68 +31,35 @@ function fSD(seconds: number) {
   return m > 0 ? `${m}m ${s}s` : `${s}s`;
 }
 
-function extractPeriods(allData: MetricData[], uniqueKey: string) {
-  const now = Date.now();
-  const day  = allData.filter((m) => new Date(m.timestamp).getTime() >= now - 864e5);
-  const week = allData.filter((m) => new Date(m.timestamp).getTime() >= now - 6048e5);
-  localStorage.setItem(`metrics_${uniqueKey}_day`,   JSON.stringify(day));
-  localStorage.setItem(`metrics_${uniqueKey}_week`,  JSON.stringify(week));
-  localStorage.setItem(`metrics_${uniqueKey}_month`, JSON.stringify(allData));
-}
-
 export default function Metric() {
-  const { id, period } = useParams();
+  const { id, period = '1' } = useParams();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const [metrics, setMetrics]   = useState<MetricData[]>([]);
-  const [website, setWebsite]   = useState<Website | null>(null);
-  const [loading, setLoading]   = useState(true);
-  const [error, setError]       = useState<string | null>(null);
+  const [metrics, setMetrics] = useState<MetricData[]>([]);
+  const [website, setWebsite] = useState<Website | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const loadMetrics = async (periodKey: string) => {
-    const user     = JSON.parse(localStorage.getItem('user') || '{}');
-    const websites: Website[] = JSON.parse(localStorage.getItem('web') || '[]');
-
-    if (!user._id || !id) { navigate('/'); return; }
-
-    const matched = websites.find((w) => w.unique_key === id);
-    if (matched) setWebsite(matched);
-
-    const cached = localStorage.getItem(`metrics_${id}_${periodKey}`);
-    if (cached) {
-      setMetrics(JSON.parse(cached));
-      setLoading(false);
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const periodNum = periodKey === 'all' ? 4 : 3;
-      const { metrics: data } = await metricsApi.fetch(user._id, id, periodNum);
-
-      if (periodKey === 'all') localStorage.setItem(`metrics_${id}_all`, JSON.stringify(data));
-      else extractPeriods(data, id);
-
-      setMetrics(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load metrics');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const loadMetrics = useCallback(async () => {
+    if (!id) return;
+    const [{ metrics }, { web }] = await Promise.all([metricsApi.fetch(id, period), websiteApi.list()]);
+    localStorage.setItem('web', JSON.stringify(web));
+    setWebsite(web.find((w) => w.unique_key === id) ?? null);
+    setMetrics(metrics);
+    setLoading(false);
+  }, [id, period]);
 
   useEffect(() => {
-    const key = period ? PERIOD_MAP[period] ?? 'day' : 'day';
-    loadMetrics(key);
-  }, [id, period]);
+    loadMetrics().catch((e) => {
+      if (e instanceof ApiError && e.status === 404) navigate('/dashboard', { replace: true });
+    });
+  }, [loadMetrics, navigate]);
 
   const handlePeriodChange = (val: string) => {
     if (val) navigate(`/metrics/${id}/${val}`);
   };
 
   if (loading) return <><NavBar /><Loading /></>;
-  if (error)   return <div className="min-h-screen flex items-center justify-center text-destructive">{error}</div>;
 
   const periodLabel = [
     { v: '1', label: t('day') },
@@ -135,7 +97,7 @@ export default function Metric() {
           {/* Action toolbar */}
           <div className="flex items-center gap-1.5 flex-wrap">
             {website?.unique_key && <CodeGuide unique_key={website.unique_key} />}
-            {website?.unique_key && <RefreshMetrics unique_key={website.unique_key} />}
+            {website?.unique_key && <RefreshMetrics onRefresh={loadMetrics} />}
             {website && <UpdateWebsiteDetails website={website} />}
             {website?.unique_key && <DeleteWebsite unique_key={website.unique_key} />}
           </div>
@@ -145,7 +107,7 @@ export default function Metric() {
         <div>
           <ToggleGroup
             type="single"
-            value={period ?? '1'}
+            value={period}
             onValueChange={handlePeriodChange}
             className="h-9"
           >

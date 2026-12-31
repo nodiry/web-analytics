@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Button } from './ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { useTranslation } from '@/i18n';
+import { errorKey } from '@/api/client';
 import { websiteApi } from '@/api/websites';
 import type { Website } from './types';
 
@@ -22,8 +23,8 @@ export default function UpdateWebsite({ unique_key }: Props) {
       if (idx !== -1) stored[idx] = website;
       localStorage.setItem('web', JSON.stringify(stored));
       window.location.reload();
-    } catch (err: any) {
-      toast.error(err.message || 'Update failed');
+    } catch (err) {
+      toast.error(t(errorKey(err)));
     } finally {
       setLoading(false);
     }

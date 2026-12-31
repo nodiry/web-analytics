@@ -3,20 +3,20 @@
   "module": "index.ts",
   "type": "module",
   "scripts": {
-    "dev": "NODE_ENV=development bun run --watch index.ts",
-    "test": "NODE_ENV=test bun test",
-    "start": "NODE_ENV=production bun run index.ts"
+    "dev": "bun run --watch index.ts",
+    "start": "bun index.ts",
+    "geo": "bun geo.ts",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "@types/geoip-lite": "^1.4.4"
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "typescript": "^5.8.2"
   },
   "dependencies": {
     "maxmind": "^4.3.29",
-    "mongodb": "^6.21.0",
-    "winston": "^3.19.0"
+    "mongodb": "^6.21.0"
   }
 }
