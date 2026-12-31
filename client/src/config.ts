@@ -1,7 +1,7 @@
-const BASE = import.meta.env.VITE_BASE || "https://waa.glasscube.uz/";
+export const BASE = import.meta.env.VITE_BASE || "http://localhost:3003/";
+export const TRACK_URL = (import.meta.env.VITE_TRACK_URL || "http://localhost:3001").replace(/\/+$/, "");
 
-export const GOOGLE_CLIENT_ID =
-  "515658255492-ruu10dojnp4h9v5bra1ho852gq4sdc24.apps.googleusercontent.com";
+export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
 export const endpoints = {
   signup: `${BASE}auth/signup`,

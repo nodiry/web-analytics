@@ -8,6 +8,7 @@ import Cooked from "./components/Cooked";
 import FAQ from "./faq";
 import HowItWorks from "./components/HowItWorks";
 import { useTranslation } from "./i18n";
+import { REPO } from "./brand";
 
 const techLogos = [
   "/react.svg",
@@ -143,9 +144,10 @@ export default function HeroPage() {
           <Button size="lg" asChild>
             <Link to="/auth/signup">{t("cta_start")}</Link>
           </Button>
+          {REPO && (
           <Button size="lg" variant="outline" asChild>
             <a
-              href="https://github.com/nodiry/web-analytics"
+              href={REPO}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2"
@@ -153,6 +155,7 @@ export default function HeroPage() {
               <Github className="h-4 w-4" /> {t("cta_source")}
             </a>
           </Button>
+          )}
         </motion.div>
 
         {/* Dashboard preview */}
@@ -169,7 +172,7 @@ export default function HeroPage() {
               <div className="h-2.5 w-2.5 rounded-full bg-yellow-500/70" />
               <div className="h-2.5 w-2.5 rounded-full bg-green-500/70" />
               <div className="ml-4 flex-1 h-5 bg-muted rounded text-xs flex items-center justify-center text-muted-foreground">
-                analytics.glasscube.uz/dashboard
+                {location.host}/dashboard
               </div>
             </div>
             <img

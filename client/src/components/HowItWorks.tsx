@@ -6,6 +6,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Sparkles } from 'lucide-react';
 import { useTranslation } from '@/i18n';
+import { TRACK_URL } from '@/config';
 
 const STEP_COLORS = ['#8B5CF6', '#06B6D4', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6'];
 const STEP_ICONS  = ['🌐', '📡', '⚡', '🗄️', '⏱️', '📊'];
@@ -117,7 +118,7 @@ export default function HowItWorks() {
               {t('hiw_embed_title')}
             </p>
             <pre className="text-sm font-mono text-emerald-400 bg-black/40 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all">
-{`<script src="https://track.glasscube.io/embed.js?key=YOUR_KEY"></script>`}
+{`<script src="${TRACK_URL}/embed.js?key=YOUR_KEY"></script>`}
             </pre>
             <p className="text-xs text-muted-foreground mt-2">{t('hiw_embed_desc')}</p>
           </motion.div>

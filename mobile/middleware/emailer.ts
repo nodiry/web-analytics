@@ -7,9 +7,9 @@ export const send = async (receiver:string, passcode:number):Promise<String>=>{
     const success : string = 'success', fail : string = 'fail';
     try {
         await resend.emails.send({ 
-            from:"no-reply@glasscube.io",
+            from: process.env.EMAIL_FROM || "onboarding@resend.dev",
             to:receiver,
-            replyTo:"support@glasscube.io",
+            replyTo: process.env.EMAIL_REPLY_TO,
             subject:"One time passcode arrived.",
             html:`<p>Sir one time passcode has been sent 
             <strong>${passcode}<strong>

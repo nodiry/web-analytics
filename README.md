@@ -1,4 +1,4 @@
-# Glasscube Analytics
+# Web Analytics
 
 Open-source, self-hostable web analytics platform. Drop one script tag into your website and get a full analytics dashboard — page views, sessions, bounce rate, geo distribution, device breakdown, referrers, and more.
 
@@ -19,7 +19,7 @@ analytics/
 ```
 User visits tracked site
        ↓
-Script fires navigator.sendBeacon → POST https://track.glasscube.io/:uniqueKey
+Script fires navigator.sendBeacon → POST https://track.example.com/:uniqueKey
        ↓
 traffic/ server stores raw event in MongoDB (Track collection)
        ↓
@@ -120,7 +120,7 @@ React 19, Vite, Tailwind CSS v4, shadcn/ui, Framer Motion.
 - `/metrics/:uniqueKey/:period` — Analytics for a specific website
 - `/profile` — User profile
 
-**Config:** Edit `src/siteConfig.ts` to point to your deployed server URL.
+**Config:** copy `.env.example` to `.env`, see "Make it yours".
 
 **Start:**
 ```bash
@@ -136,7 +136,7 @@ Add this to your website's `<head>` or before `</body>`:
 ```html
 <script>
 (function () {
-  const server = "https://track.glasscube.io/YOUR_UNIQUE_KEY";
+  const server = "https://track.example.com/YOUR_UNIQUE_KEY";
   const getSessionId = () => {
     const id = localStorage.getItem("session_id");
     if (id) return id;
@@ -167,6 +167,28 @@ Replace `YOUR_UNIQUE_KEY` with the key shown in your dashboard after adding a we
 
 ---
 
+## Make it yours
+
+1. Clone it and copy `client/.env.example` to `client/.env`. On Vercel, add the same names in the project settings.
+2. Fill in the values. They are read at build time, so rebuild after a change:
+
+| Variable | What it changes |
+|---|---|
+| `VITE_BASE` | Address of `server`, with a slash at the end |
+| `VITE_TRACK_URL` | Address of `traffic`, used in the embed script |
+| `VITE_GOOGLE_CLIENT_ID` | Google login |
+| `VITE_APP_NAME` | Product name, in the header and the page title |
+| `VITE_COMPANY_NAME` | Name before the product name and in the footer. Empty hides the footer |
+| `VITE_COMPANY_URL` | Link to your main site. Empty hides it |
+| `VITE_REPO_URL` | GitHub link in the header. Empty hides it |
+| `VITE_LOGO_URL` | Logo and tab icon. Empty uses `client/public/logo.svg` |
+| `VITE_SITE_URL` | Public address of the UI, for search engines and link previews |
+| `VITE_ANALYTICS_URL` | Address of an analytics script. Empty loads nothing |
+
+In `server` and `mobile`, `EMAIL_FROM` and `EMAIL_REPLY_TO` set the sender of the emails, and `ORIGIN` in `server` is the address of the UI.
+
+`cd client && bun run check:brand` builds the app as "Acme" and fails if the original brand is still in it.
+
 ## Self-hosting
 
 1. Clone the repo
@@ -174,9 +196,8 @@ Replace `YOUR_UNIQUE_KEY` with the key shown in your dashboard after adding a we
 3. Get a [Resend](https://resend.com) API key for email OTP
 4. Create a [Google OAuth 2.0 client](https://console.cloud.google.com) for Google login
 5. Download MaxMind GeoLite2 database as `geoip.mmdb` into `traffic/`
-6. Fill in `.env` files for each service
+6. Fill in `.env` files for each service. `server` and `mobile` need `SAUCE`, a long random string that signs the logins, and do not start without it
 7. Deploy each service independently (Fly.io, Railway, Render, etc.)
-8. Update `client/src/siteConfig.ts` with your deployed URLs
 
 ---
 

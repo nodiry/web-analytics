@@ -1,7 +1,7 @@
 import { Elysia } from "elysia";
 import { jwt } from "@elysiajs/jwt";
+import SAUCE from "../config/secret";
 
-const SAUCE = process.env.SAUCE || "chubingo";
 
 // Shared derive logic — inlined per route file for proper TS inference.
 // This helper is used as a mixin in website.ts and metric.ts.

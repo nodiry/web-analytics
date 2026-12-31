@@ -1,4 +1,5 @@
 import { apiPut } from './client';
+import { BASE } from '@/config';
 
 interface ProfileUpdateForm {
   username: string;
@@ -13,7 +14,7 @@ export const profileApi = {
     apiPut<{ user: unknown }>('auth/user', form),
 
   delete: (username: string) =>
-    fetch('https://was.glasscube.io/auth/user', {
+    fetch(`${BASE}auth/user`, {
       method: 'DELETE',
       credentials: 'include',
       body: username,

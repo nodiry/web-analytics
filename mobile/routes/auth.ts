@@ -9,8 +9,8 @@ import { hash, verify } from "../utils/hash";
 import { generatePasscode } from "../utils/key_maker";
 import { send } from "../middleware/emailer";
 import logger from "../middleware/logger";
+import SAUCE from "../config/secret";
 
-const SAUCE = process.env.SAUCE || "chubingo";
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const setAuthCookie = (cookie: any, token: string) => {

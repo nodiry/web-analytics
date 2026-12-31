@@ -95,10 +95,7 @@ const en: Record<TranslationKeys, string> = {
   docs:             "Documentation",
   about:            "About",
   error:            "Error",
-  NotAuthorized:    "You are not authorized to access this page.",
-  Forbidden:        "You do not have permission to view this content.",
   NotFound:         "The requested page could not be found.",
-  CrashServer:      "An internal server error occurred. Please try again later.",
   loading:          "Loading data… Please wait.",
 
   // Landing page
@@ -154,7 +151,7 @@ const en: Record<TranslationKeys, string> = {
   faq_q2:            "What technologies does it use?",
   faq_a2:            "Everything used here is free and open-source except Resend, which requires you to open an account and link it to the server.",
   faq_q3:            "Can it actually authenticate and send emails?",
-  faq_a3:            "Yes, of course! I made sure it works before deploying. Emails come from the verified amir.glasscube.io domain.",
+  faq_a3:            "Yes, of course! I made sure it works before deploying.",
   faq_q4:            "Does it work for Android & iOS?",
   faq_a4:            "Honestly not sure. It might work if you can add the script to your mobile app, but it's currently optimized for websites and web-based applications.",
   faq_q5:            "What about data privacy?",

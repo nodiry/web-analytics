@@ -1,4 +1,5 @@
-const BASE = 'https://was.glasscube.io/';
+import { BASE } from '@/config';
+import { pageFor, showStatus } from '@/lib/status';
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -12,7 +13,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...init?.headers },
-  });
+  }).catch(() => null);
+  const code = init?.method ? null : pageFor(res?.status);
+  if (code) showStatus(code);
+  if (!res) throw new ApiError(0, 'Request failed');
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, data.error || 'Request failed');
   return data as T;

@@ -1,4 +1,5 @@
 import { apiPost, apiPut, apiDelete } from './client';
+import { BASE } from '@/config';
 import type { Website } from '@/components/types';
 
 interface WebsiteResponse { website: Website }
@@ -11,7 +12,7 @@ export const websiteApi = {
     apiPut<WebsiteResponse>('web/', { unique_key, url, desc }),
 
   renew: (unique_key: string) =>
-    fetch('https://was.glasscube.io/web/renew', {
+    fetch(`${BASE}web/renew`, {
       method: 'PUT',
       credentials: 'include',
       body: unique_key,

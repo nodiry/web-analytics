@@ -5,6 +5,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
 } from './ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { TRACK_URL } from '@/config';
 import { useTranslation } from '@/i18n';
 
 interface Props { unique_key: string }
@@ -14,7 +15,7 @@ export default function CodeGuide({ unique_key }: Props) {
 
   const scriptCode = `<script>
   (function () {
-    const analyticsServer = "https://track.glasscube.io/${unique_key}";
+    const analyticsServer = "${TRACK_URL}/${unique_key}";
     const getSessionId = () => {
       const existing = localStorage.getItem("session_id");
       if (existing) return existing;
@@ -44,7 +45,7 @@ export default function CodeGuide({ unique_key }: Props) {
 
   const highlightedCode = `<span style="color:#e06c75;">&lt;script&gt;</span><br>
 <span style="color:#c678dd;">(function ()</span> <span style="color:#c678dd;">{</span><br>
-<span style="color:#56b6c2;">  const</span> <span style="color:#e5c07b;">analyticsServer</span> = "https://track.glasscube.io/${unique_key}";<br>
+<span style="color:#56b6c2;">  const</span> <span style="color:#e5c07b;">analyticsServer</span> = "${TRACK_URL}/${unique_key}";<br>
 <span style="color:#56b6c2;">  const</span> <span style="color:#e5c07b;">getSessionId</span> = <span style="color:#c678dd;">() =&gt; {</span><br>
 <span style="color:#56b6c2;">    const</span> <span style="color:#e5c07b;">existing</span> = localStorage.getItem("session_id");<br>
 <span style="color:#56b6c2;">    if</span> <span style="color:#c678dd;">(</span>existing<span style="color:#c678dd;">)</span> <span style="color:#56b6c2;">return</span> existing;<br>

@@ -14,7 +14,7 @@ mongoose
 
 const app = new Elysia()
   .use(cors({
-    origin: process.env.ORIGIN || "https://analytics.glasscube.io",
+    origin: process.env.ORIGIN || "http://localhost:5173",
     credentials: true,
     allowedHeaders: ["Content-Type", "Authorization"],
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
