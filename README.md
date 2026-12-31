@@ -10,7 +10,6 @@ Open-source, self-hostable web analytics platform. Drop one script tag into your
 analytics/
 ├── traffic/       Bun HTTP server — receives tracking beacons from websites
 ├── server/        Elysia.js API server — serves the dashboard frontend
-├── mobile/        Elysia.js API server — old, do not deploy
 └── client/        React/Vite frontend — the analytics dashboard UI
 ```
 
@@ -79,12 +78,6 @@ Elysia and Mongoose. Login with a code by email, websites, and metrics. Every 15
 A code works once, for 10 minutes and 5 tries. An account gets 5 codes an hour. Sessions end after 72 hours away. The server stores only hashes of codes and sessions.
 
 Tests need a MongoDB: `TEST_MONGO=mongodb://127.0.0.1:27017 bun test`.
-
----
-
-### mobile/: old mobile API
-
-> Not updated yet. It still has the old password login and does not check who owns an account or a website. Do not deploy it.
 
 ---
 
